@@ -2,13 +2,13 @@
 @section('title', 'Nova categoria')
 
 @section('content')
-<div>
+<div class="form-container">
     <form method="POST" action="{{ route('tarefas_categorias.store') }}">
         @csrf
         @include('tarefas_categorias._form')
-        <div>
-            <button>Salvar</button>
-            <a href="{{ route('tarefas_categorias.index') }}">Voltar</a>
+        <div class="actions">
+            <button class="btn">Salvar</button>
+            <a href="{{ route('tarefas_categorias.index') }}" class="btn btn-secondary">Voltar</a>
         </div>
     </form>
 </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tarefa;
+use App\Models\TarefaCategoria;
 use Illuminate\Http\Request;
 
 class TarefaController extends Controller
@@ -12,7 +13,7 @@ class TarefaController extends Controller
      */
     public function index()
     {
-        $tarefas = Tarefa::latest()->get();
+        $tarefas = Tarefa::with('categoria')->latest()->get();
         return view('tarefas.index', compact('tarefas'));
     }
 
@@ -21,7 +22,8 @@ class TarefaController extends Controller
      */
     public function create()
     {
-        return view('tarefas.create');
+        $categorias = TarefaCategoria::all();
+        return view('tarefas.create', compact('categorias'));
     }
 
     /**
@@ -33,6 +35,7 @@ class TarefaController extends Controller
             'titulo' => ['required', 'string', 'max:80'],
             'descricao' => ['nullable', 'string'],
             'status' => ['required', 'in:pendente,fazendo,finalizado'],
+            'tarefa_categoria_id' => ['nullable', 'exists:tarefas_categorias,id'],
         ]);
 
         Tarefa::create($dados);
@@ -45,6 +48,7 @@ class TarefaController extends Controller
      */
     public function show(Tarefa $tarefa)
     {
+        $tarefa->load('categoria');
         return view('tarefas.show', compact('tarefa'));
     }
 
@@ -53,7 +57,8 @@ class TarefaController extends Controller
      */
     public function edit(Tarefa $tarefa)
     {
-        return view('tarefas.edit', compact('tarefa'));
+        $categorias = TarefaCategoria::all();
+        return view('tarefas.edit', compact('tarefa', 'categorias'));
     }
 
     /**
@@ -65,6 +70,7 @@ class TarefaController extends Controller
             'titulo' => ['required', 'string', 'max:80'],
             'descricao' => ['nullable', 'string'],
             'status' => ['required', 'in:pendente,fazendo,finalizada'],
+            'tarefa_categoria_id' => ['nullable', 'exists:tarefas_categorias,id'],
         ]);
 
         $tarefa->update($dados);

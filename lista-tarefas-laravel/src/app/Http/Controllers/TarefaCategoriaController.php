@@ -12,7 +12,7 @@ class TarefaCategoriaController extends Controller
      */
     public function index()
     {
-        $categorias = TarefaCategoria::latest()->get();
+        $categorias = TarefaCategoria::withCount('tarefas')->latest()->get();
         return view('tarefas_categorias.index', compact('categorias'));
     }
 
@@ -45,6 +45,7 @@ class TarefaCategoriaController extends Controller
      */
     public function show(TarefaCategoria $tarefasCategoria)
     {
+        $tarefasCategoria->load('tarefas');
         return view('tarefas_categorias.show', compact('tarefasCategoria'));
     }
 
@@ -77,6 +78,12 @@ class TarefaCategoriaController extends Controller
      */
     public function destroy(TarefaCategoria $tarefasCategoria)
     {
+        // Verificar se há tarefas associadas
+        if ($tarefasCategoria->tarefas()->count() > 0) {
+            return redirect()->route('tarefas_categorias.index')
+                ->with('error', 'Não é possível remover esta categoria pois existem tarefas associadas a ela.');
+        }
+        
         $tarefasCategoria->delete();
         return redirect()->route('tarefas_categorias.index')->with('ok', 'Categoria removida!');
     }
